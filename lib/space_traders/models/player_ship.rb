@@ -6,10 +6,10 @@ module SpaceTraders
 
       many_to_one :player
       many_to_one :ship
-      many_to_one :current_location, class: :CelestialObject
-      many_to_one :destination, class: :CelestialObject
-      one_to_many :equipment, key: :player_ship_id, class: :PlayerShipEquipment
-      one_to_many :cargo, key: :player_ship_id, class: :PlayerShipCargo
+      many_to_one :current_location, class: :'SpaceTraders::Models::CelestialObject'
+      many_to_one :destination, class: :'SpaceTraders::Models::CelestialObject'
+      one_to_many :equipment, key: :player_ship_id, class: :'SpaceTraders::Models::PlayerShipEquipment'
+      one_to_many :cargo, key: :player_ship_id, class: :'SpaceTraders::Models::PlayerShipCargo'
 
       def validate
         super
@@ -52,7 +52,7 @@ module SpaceTraders
 
       # Calculate total cargo mass
       def cargo_mass
-        cargo_dataset.sum(0.0) do |c|
+        result = cargo_dataset.sum(0.0) do |c|
           if c.cargo_type == "Resource"
             resource = Resource[c.cargo_id]
             resource ? resource.mass_per_unit * c.quantity : 0
@@ -61,11 +61,12 @@ module SpaceTraders
             item ? item.mass * c.quantity : 0
           end
         end
+        result || 0.0
       end
 
       # Calculate total cargo volume
       def cargo_volume
-        cargo_dataset.sum(0.0) do |c|
+        result = cargo_dataset.sum(0.0) do |c|
           if c.cargo_type == "Resource"
             resource = Resource[c.cargo_id]
             resource ? resource.volume_per_unit * c.quantity : 0
@@ -74,6 +75,7 @@ module SpaceTraders
             item ? item.volume * c.quantity : 0
           end
         end
+        result || 0.0
       end
 
       # Check if cargo has space
