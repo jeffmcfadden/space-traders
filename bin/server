@@ -1,0 +1,180 @@
+#!/usr/bin/env ruby
+
+require "bundler/setup"
+require_relative "../lib/space_traders"
+require_relative "../lib/space_traders/processes/main_loop"
+require_relative "../lib/space_traders/processes/api_server"
+require_relative "../lib/space_traders/processes/trip_calculation_server"
+
+require "logger"
+
+# Server orchestrator - manages all subprocesses
+class ServerOrchestrator
+  attr_reader :logger, :pids
+
+  def initialize
+    @logger = Logger.new($stdout)
+    @logger.level = Logger::INFO
+    @pids = {}
+    @running = false
+  end
+
+  def start
+    @logger.info "=" * 60
+    @logger.info "Space Traders Server Starting"
+    @logger.info "=" * 60
+
+    @running = true
+
+    # Set up signal handlers for graceful shutdown
+    setup_signal_handlers
+
+    # Start MainLoop in separate process
+    @pids[:main_loop] = fork do
+      setup_process_name("MainLoop")
+      main_loop = SpaceTraders::Processes::MainLoop.new(
+        tick_rate: 1.0,
+        logger: @logger
+      )
+      main_loop.start
+    end
+    @logger.info "Started MainLoop (PID: #{@pids[:main_loop]})"
+
+    # Start APIServer in separate process
+    @pids[:api_server] = fork do
+      setup_process_name("APIServer")
+      SpaceTraders::Processes::APIServer.run_in_process!(
+        port: 4567,
+        logger: @logger
+      )
+    end
+    @logger.info "Started APIServer (PID: #{@pids[:api_server]})"
+
+    # Give API server a moment to start
+    sleep 1
+
+    # Start TripCalculationServer in separate process
+    @pids[:trip_calculation_server] = fork do
+      setup_process_name("TripCalculationServer")
+      trip_calculation_server = SpaceTraders::Processes::TripCalculationServer.new(
+        check_rate: 0.5,  # 2Hz
+        api_port: 4567,
+        logger: @logger
+      )
+      trip_calculation_server.start
+    end
+    @logger.info "Started TripCalculationServer (PID: #{@pids[:trip_calculation_server]})"
+
+    @logger.info "=" * 60
+    @logger.info "All processes started successfully"
+    @logger.info "Press Ctrl+C to shutdown gracefully"
+    @logger.info "=" * 60
+
+    # Wait for processes
+    wait_for_processes
+  end
+
+  def stop
+    return unless @running
+    @running = false
+
+    @logger.info "=" * 60
+    @logger.info "Initiating graceful shutdown..."
+    @logger.info "=" * 60
+
+    # Stop processes in reverse order
+    shutdown_process(:trip_calculation_server, "TripCalculationServer")
+    shutdown_process(:api_server, "APIServer")
+    shutdown_process(:main_loop, "MainLoop")
+
+    @logger.info "=" * 60
+    @logger.info "All processes stopped. Server shutdown complete."
+    @logger.info "=" * 60
+  end
+
+  private
+
+  def setup_signal_handlers
+    # Handle INT (Ctrl+C) and TERM signals
+    [:INT, :TERM].each do |signal|
+      Signal.trap(signal) do
+        @logger.info "\nReceived #{signal} signal"
+        stop
+        exit 0
+      end
+    end
+
+    # Handle QUIT signal
+    Signal.trap(:QUIT) do
+      @logger.info "\nReceived QUIT signal"
+      stop
+      exit 0
+    end
+  end
+
+  def setup_process_name(name)
+    $0 = "space_traders: #{name}"
+  end
+
+  def shutdown_process(key, name)
+    pid = @pids[key]
+    return unless pid
+
+    @logger.info "Stopping #{name} (PID: #{pid})..."
+
+    begin
+      # Send TERM signal for graceful shutdown
+      Process.kill("TERM", pid)
+
+      # Wait up to 5 seconds for graceful shutdown
+      Timeout.timeout(5) do
+        Process.wait(pid)
+      end
+
+      @logger.info "#{name} stopped gracefully"
+    rescue Timeout::Error
+      # Force kill if graceful shutdown times out
+      @logger.warn "#{name} did not stop gracefully, forcing..."
+      Process.kill("KILL", pid)
+      Process.wait(pid)
+      @logger.info "#{name} force stopped"
+    rescue Errno::ESRCH
+      # Process already dead
+      @logger.info "#{name} already stopped"
+    rescue => e
+      @logger.error "Error stopping #{name}: #{e.message}"
+    end
+
+    @pids.delete(key)
+  end
+
+  def wait_for_processes
+    # Wait for any child process to exit
+    begin
+      while @running
+        pid, status = Process.wait2(-1, Process::WNOHANG)
+
+        if pid
+          # A process exited
+          process_name = @pids.key(pid)
+          @logger.error "Process #{process_name} (PID: #{pid}) exited unexpectedly with status: #{status.exitstatus}"
+          @pids.delete(process_name)
+
+          # Stop all other processes
+          @logger.error "Shutting down due to unexpected process exit"
+          stop
+          exit 1
+        end
+
+        sleep 1
+      end
+    rescue Errno::ECHILD
+      # No child processes left
+      @logger.info "All child processes have exited"
+    end
+  end
+end
+
+# Start the server
+orchestrator = ServerOrchestrator.new
+orchestrator.start
