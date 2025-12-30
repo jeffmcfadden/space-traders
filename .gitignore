@@ -7,8 +7,9 @@
 *.db-wal
 *.db-shm
 
-# Generated visualizations
+# Generated visualizations (but allow docs/*)
 route_visualization_*.svg
+!docs/*.svg
 
 # Ruby
 *.gem
