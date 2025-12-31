@@ -10,6 +10,7 @@ module SpaceTraders
       many_to_one :destination, class: :'SpaceTraders::Models::CelestialObject'
       one_to_many :equipment, key: :player_ship_id, class: :'SpaceTraders::Models::PlayerShipEquipment'
       one_to_many :cargo, key: :player_ship_id, class: :'SpaceTraders::Models::PlayerShipCargo'
+      one_to_many :routes, key: :player_ship_id, class: :'SpaceTraders::Models::Route'
 
       def validate
         super
