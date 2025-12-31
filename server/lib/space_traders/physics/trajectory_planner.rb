@@ -28,10 +28,12 @@ module SpaceTraders
       )
 
       # Maximum iterations for destination position convergence
-      MAX_ITERATIONS = 10
+      # Gameplay constraint: Journeys > 200 simulated days are acceptable to reject
+      # At 100-500x simulation speed, this keeps real-time travel under ~10-48 hours
+      MAX_ITERATIONS = 12
 
       # Acceptable error margin in km for destination position
-      POSITION_TOLERANCE = 100.0  # 100 km
+      POSITION_TOLERANCE = 250.0  # 250 km
 
       # Plan a trajectory from current location to destination
       # @param player_ship [PlayerShip] The ship making the journey
