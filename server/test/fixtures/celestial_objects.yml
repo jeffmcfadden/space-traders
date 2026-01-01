@@ -1,0 +1,52 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  star_system: one
+  name: MyString
+  celestial_type: MyString
+  description: MyString
+  orbital_radius: 1
+  orbital_angle: 1.5
+  angular_velocity: 1.5
+  mass: 1.5
+  radius: 1
+  mineable: false
+
+two:
+  star_system: two
+  name: MyString
+  celestial_type: MyString
+  description: MyString
+  orbital_radius: 1
+  orbital_angle: 1.5
+  angular_velocity: 1.5
+  mass: 1.5
+  radius: 1
+  mineable: false
+
+# == Schema Information
+#
+# Table name: celestial_objects
+#
+#  id               :integer          not null, primary key
+#  angular_velocity :float
+#  celestial_type   :string
+#  description      :string
+#  mass             :float
+#  mineable         :boolean
+#  name             :string
+#  orbital_angle    :float
+#  orbital_radius   :integer
+#  radius           :integer
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  star_system_id   :integer          not null
+#
+# Indexes
+#
+#  index_celestial_objects_on_star_system_id  (star_system_id)
+#
+# Foreign Keys
+#
+#  star_system_id  (star_system_id => star_systems.id)
+#

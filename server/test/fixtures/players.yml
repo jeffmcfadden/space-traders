@@ -1,0 +1,20 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  username: MyString
+  credits: 9.99
+
+two:
+  username: MyString
+  credits: 9.99
+
+# == Schema Information
+#
+# Table name: players
+#
+#  id         :integer          not null, primary key
+#  credits    :decimal(, )
+#  username   :string
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#

@@ -1,2 +1,13 @@
 source "https://rubygems.org"
 
+gem "lipgloss", path: "lib/lipgloss-dev"
+gem "bubbletea", path: "lib/bubbletea-dev"
+gem "bubbles", path: "lib/bubbles-dev"
+gem "bubblezone", path: "lib/bubblezone-dev"
+gem "glamour", path: "lib/glamour-dev"
+gem "ntcharts", path: "lib/ntcharts-dev"
+gem "harmonica", path: "lib/harmonica-dev"
+gem "gum", path: "lib/gum-dev"
+gem "huh", path: "lib/huh-dev"
+
+gem "http"

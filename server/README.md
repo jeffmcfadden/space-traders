@@ -1,51 +1,24 @@
-# Space Traders Server
+# README
 
-The Space Traders game server with REST API.
+This README would normally document whatever steps are necessary to get the
+application up and running.
 
-## Running the Server
+Things you may want to cover:
 
-```bash
-cd server
-ruby api_server.rb
-```
+* Ruby version
 
-The server will:
-- Start on `http://localhost:4567`
-- Automatically create a test world if needed (Sun, Earth, Mars)
-- Run a background tick thread that advances game time every second
-- Check for arriving ships and update their state
+* System dependencies
 
-## API Endpoints
+* Configuration
 
-### GET /status
-Returns the current status of the player's ship including:
-- Ship info (name, state, hull health, fuel)
-- Current location
-- Position (x, y coordinates in km)
-- Velocity (magnitude and vector in km/s)
-- Destination and arrival time (if traveling)
-- Current game tick
+* Database creation
 
-### POST /travel/:destination
-Initiates travel to a destination planet.
+* Database initialization
 
-Parameters:
-- `:destination` - Planet name (earth, mars, etc.)
+* How to run the test suite
 
-Returns:
-- Success message
-- Travel time in days
-- Arrival tick
+* Services (job queues, cache servers, search engines, etc.)
 
-## Game Tick System
+* Deployment instructions
 
-The server runs a background thread that:
-1. Advances the game tick by 1 every second (1 tick = 1 simulated second)
-2. Checks for ships that have reached their destination
-3. Updates ship state from "traveling" to "orbiting" when arrived
-
-## Notes
-
-- The server uses SQLite for persistence
-- Position and velocity are calculated in real-time based on the ship's Route
-- Routes are stored when travel is initiated and used to interpolate position during flight
+* ...

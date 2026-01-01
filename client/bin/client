@@ -1,0 +1,46 @@
+#!/usr/bin/env ruby
+
+require "bubbletea"
+require "lipgloss"
+require "http"
+require "json"
+
+class HelloWorld
+  include Bubbletea::Model
+
+  def initialize
+    @style = Lipgloss::Style.new
+                            .border(:rounded)
+                            .border_foreground("#7D56F4")
+                            .padding(1, 2)
+
+    @data = { x: 0, y: 0 }
+
+    Thread.new do
+      loop do
+        @game_state = HTTP.get("http://localhost:3000/players/me")
+        @data = JSON.parse(@game_state, symbolize_names: true)
+        @data = @data[:ship][:position]
+        sleep 1
+      end
+    end
+
+  end
+
+  def init = [self, nil]
+
+  def update(message)
+    case message
+    when Bubbletea::KeyMessage
+      return [self, Bubbletea.quit] if message.to_s == "q"
+    end
+
+    [self, nil]
+  end
+
+  def view
+    @style.render("Ship is at: #{@data[:x]}, #{@data[:y]}\n\nPress q to quit")
+  end
+end
+
+Bubbletea.run(HelloWorld.new)

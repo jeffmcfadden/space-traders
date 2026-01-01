@@ -249,7 +249,7 @@ module SpaceTraders
       # @param player_ship [PlayerShip]
       # @return [Array<Hash>] Array of { thrust: Float, efficiency: Float }
       def self.get_ship_engines(player_ship)
-        player_ship.equipment_dataset
+        player_ship.equipment
           .where(equipment_type: "Engine")
           .all
           .map do |equipment|
@@ -267,7 +267,7 @@ module SpaceTraders
       def self.calculate_equipment_mass(player_ship)
         total_mass = 0.0
 
-        player_ship.equipment_dataset.each do |equip|
+        player_ship.equipment.each do |equip|
           case equip.equipment_type
           when "Engine"
             total_mass += equip.equipment.mass

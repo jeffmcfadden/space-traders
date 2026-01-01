@@ -1,0 +1,29 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  thrust: 1.5
+  mass: 1.5
+  efficiency: 1.5
+  base_price: 9.99
+
+two:
+  name: MyString
+  thrust: 1.5
+  mass: 1.5
+  efficiency: 1.5
+  base_price: 9.99
+
+# == Schema Information
+#
+# Table name: engines
+#
+#  id         :integer          not null, primary key
+#  base_price :decimal(, )
+#  efficiency :float
+#  mass       :float
+#  name       :string
+#  thrust     :float
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#

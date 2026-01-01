@@ -30,3 +30,5 @@ tmp
 .yardoc
 _yardoc
 doc/
+
+client/lib/*

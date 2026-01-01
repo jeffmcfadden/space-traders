@@ -1,0 +1,52 @@
+#!/usr/bin/env ruby
+
+# Clock process for advancing universe time
+# Runs Universe.tick every second in a separate process
+
+require_relative "../config/environment"
+
+# Graceful shutdown handling
+@running = true
+Signal.trap("INT") { @running = false }
+Signal.trap("TERM") { @running = false }
+
+puts "Universe clock starting..."
+puts "Press Ctrl+C to stop"
+puts "---"
+
+tick_count = 0
+start_time = Time.now
+
+loop do
+  break unless @running
+
+  begin
+    loop_start = Time.now
+
+    # Advance universe by one tick
+    Universe.tick
+    tick_count += 1
+
+    # Calculate timing info
+    duration = Time.now - loop_start
+    uptime = Time.now - start_time
+
+    # Log every 10 ticks to avoid spam
+    if tick_count % 10 == 0
+      puts "[#{Time.now.strftime('%H:%M:%S')}] Tick #{tick_count} (#{duration.round(3)}s) | Uptime: #{uptime.round(0)}s"
+    end
+
+    # Sleep for remainder of the second
+    sleep_time = [1.0 - duration, 0].max
+    sleep(sleep_time) if sleep_time > 0
+
+  rescue => e
+    puts "ERROR: Universe tick failed: #{e.message}"
+    puts e.backtrace.first(5).join("\n")
+    sleep 1
+  end
+end
+
+puts "\nUniverse clock stopped."
+puts "Total ticks: #{tick_count}"
+puts "Total uptime: #{(Time.now - start_time).round(1)}s"
