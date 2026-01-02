@@ -127,12 +127,72 @@ module SpaceTraders
 
       # Calculate trip accounting for moving target (orbital motion during travel)
       # Iteratively converges on destination position
+      #
+      # Can be called in two ways:
+      #
+      # 1. With a CelestialObject (handles complex parent orbits automatically):
+      #    calculate_moving_target_trip(
+      #      player_ship: ship,
+      #      destination: planet,
+      #      current_time: time
+      #    )
+      #
+      # 2. With an Orbit directly (for simple orbits without parents or custom trajectories):
+      #    # Example: Intercept an object in a 100,000 km circular orbit
+      #    orbit = Orbit.new(radius: 100_000, angular_velocity: 0.001)
+      #    position = orbit.position_at(angle: Math::PI / 4)  # Currently at 45 degrees
+      #
+      #    calculate_moving_target_trip(
+      #      player_ship: ship,
+      #      destination_position: position,
+      #      destination_orbit: orbit,
+      #      destination_angle: Math::PI / 4,
+      #      current_time: time
+      #    )
+      #
       # @param player_ship [PlayerShip] The ship making the journey
-      # @param destination [CelestialObject] Destination object
+      # @param destination_position [Position] Current absolute position of the destination
+      # @param destination_orbit [Orbit] Orbit describing the destination's motion (relative to parent or absolute)
+      # @param destination_angle [Numeric] Current angle in the orbit (radians)
       # @param current_time [Numeric] Current game time in seconds
       # @param coast_distance [Float] Optional coast distance in km
+      # @param destination [CelestialObject, nil] CelestialObject (recommended for objects with parents)
       # @return [MovingTargetResult] Complete calculation result
-      def self.calculate_moving_target_trip(player_ship:, destination:, current_time:, coast_distance: 0.0)
+      def self.calculate_moving_target_trip(
+        player_ship:,
+        destination_position: nil,
+        destination_orbit: nil,
+        destination_angle: nil,
+        current_time:,
+        coast_distance: 0.0,
+        destination: nil
+      )
+        # Determine which mode we're in
+        using_celestial_object = !destination.nil?
+
+        if using_celestial_object
+          # Mode 1: CelestialObject provided (handles parent orbits correctly)
+          destination_position = destination.absolute_position
+          destination_orbit = destination.orbit
+          destination_angle = destination.orbital_angle
+
+          # Define a prediction function that handles parent orbits
+          predict_position = ->(travel_time) { destination.position_in(travel_time) }
+        else
+          # Mode 2: Orbit provided directly (assumes orbit is in absolute coordinates)
+          raise ArgumentError, "destination_position is required when not using destination" unless destination_position
+          raise ArgumentError, "destination_orbit is required when not using destination" unless destination_orbit
+          raise ArgumentError, "destination_angle is required when not using destination" unless destination_angle
+
+          # Define a prediction function using the orbit directly
+          predict_position = ->(travel_time) do
+            destination_orbit.position_after_time(
+              current_angle: destination_angle,
+              seconds: travel_time
+            )
+          end
+        end
+
         # Get starting position
         current_location = player_ship.current_location
         start_pos = OrbitalCalculator.absolute_position(current_location)
@@ -154,7 +214,7 @@ module SpaceTraders
         )
 
         # Initial estimate: destination position now
-        dest_pos = OrbitalCalculator.absolute_position(destination)
+        dest_pos = destination_position
         distance = start_pos.distance_to(dest_pos)
 
         # Calculate initial travel plan
@@ -176,7 +236,8 @@ module SpaceTraders
           iterations = iteration + 1
 
           # Calculate where destination will be after travel_time
-          predicted_pos = destination.position_in(travel_time)
+          # Use the prediction function (handles both simple orbits and parent orbits)
+          predicted_pos = predict_position.call(travel_time)
 
           # Calculate distance to predicted position
           distance = start_pos.distance_to(predicted_pos)

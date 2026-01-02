@@ -1,5 +1,6 @@
 require_relative '../../lib/space_traders/physics/position'
 require_relative '../../lib/space_traders/physics/point'
+require_relative '../../lib/space_traders/physics/orbit'
 
 class CelestialObject < ApplicationRecord
   VALID_TYPES = %w[star planet moon asteroid station gate].freeze
@@ -45,21 +46,34 @@ class CelestialObject < ApplicationRecord
     celestial_type == "gate"
   end
 
+  # Get the orbit of this celestial object
+  # @return [Orbit] The orbit around its parent (or stationary orbit for stars)
+  def orbit
+    if orbital_radius && angular_velocity
+      SpaceTraders::Physics::Orbit.new(
+        radius: orbital_radius,
+        angular_velocity: angular_velocity
+      )
+    else
+      SpaceTraders::Physics::Orbit.stationary
+    end
+  end
+
   # Calculate absolute position (accounting for parent orbits)
   # @return [Position] Absolute position in polar coordinates
   def absolute_position
     if parent
       # Get parent's position and convert to Point for vector addition
       parent_pos = parent.absolute_position.point
-      # Calculate our position relative to parent
-      relative_pos = Point.from_polar(orbital_radius, orbital_angle)
+      # Calculate our position relative to parent using the orbit
+      relative_pos = orbit.position_at(angle: orbital_angle).point
       # Add positions in Cartesian space
       absolute_point = parent_pos + relative_pos
       # Convert back to Position
-      Position.from_point(absolute_point)
+      SpaceTraders::Physics::Position.from_point(absolute_point)
     else
       # No parent, so our orbital coordinates are absolute
-      Position.new(radius: orbital_radius, theta: orbital_angle)
+      orbit.position_at(angle: orbital_angle)
     end
   end
   alias_method :position, :absolute_position
@@ -68,27 +82,29 @@ class CelestialObject < ApplicationRecord
   # @param seconds [Numeric] Time in seconds
   # @return [Position] Predicted absolute position
   def position_in(seconds)
-    # Calculate future orbital angle
-    future_angle = (orbital_angle + angular_velocity * seconds) % (2 * Math::PI)
-
     if parent
       # Get parent's future position and convert to Point for vector addition
       parent_pos = parent.position_in(seconds).point
-      # Calculate our position relative to parent at future time
-      relative_pos = Point.from_polar(orbital_radius, future_angle)
+      # Calculate our position relative to parent at future time using the orbit
+      relative_pos = orbit.position_after_time(
+        current_angle: orbital_angle,
+        seconds: seconds
+      ).point
       # Add positions in Cartesian space
       absolute_point = parent_pos + relative_pos
       # Convert back to Position
-      Position.from_point(absolute_point)
+      SpaceTraders::Physics::Position.from_point(absolute_point)
     else
       # No parent, so our orbital coordinates are absolute
-      Position.new(radius: orbital_radius, theta: future_angle)
+      orbit.position_after_time(current_angle: orbital_angle, seconds: seconds)
     end
   end
 
-  # Update orbital position
-  def update_orbital_position!(ticks = 1)
-    new_angle = (orbital_angle + angular_velocity * ticks) % (2 * Math::PI)
+  # Update orbital position after elapsed time
+  # @param seconds [Numeric] Time elapsed in seconds (defaults to 1 for backward compatibility)
+  def update_orbital_position!(seconds = 1)
+    displacement = orbit.angular_displacement(seconds: seconds)
+    new_angle = (orbital_angle + displacement) % (2 * Math::PI)
     update(orbital_angle: new_angle)
   end
 end

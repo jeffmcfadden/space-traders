@@ -18,24 +18,22 @@ class Universe
 
   # Advance time by one tick, updating all celestial object positions
   # @param ticks [Integer] Number of ticks to advance (default: 1)
-  def self.tick(ticks = 1)
-    ticks.times do
-      # Update celestial object positions
-      CelestialObject.find_each do |obj|
-        # Only update objects that have orbital motion
-        if obj.angular_velocity && obj.angular_velocity > 0
-          obj.update_orbital_position!(1)
-        end
+  def self.tick(seconds = 1)
+    # Update celestial object positions
+    CelestialObject.find_each do |obj|
+      # Only update objects that have orbital motion
+      if obj.angular_velocity && obj.angular_velocity > 0
+        obj.update_orbital_position!(seconds)
       end
+    end
 
-      # Update game state tick
-      game_state = GameState.instance
-      if game_state
-        game_state.update!(current_tick: game_state.current_tick + 1)
+    # Update game state tick
+    game_state = GameState.instance
+    if game_state
+      game_state.update!(current_tick: game_state.current_tick + 1)
 
-        # Update traveling ships
-        CelestialNavigator.update_traveling_ships
-      end
+      # Update traveling ships
+      CelestialNavigator.update_traveling_ships
     end
   end
 

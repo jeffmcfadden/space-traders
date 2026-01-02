@@ -41,10 +41,13 @@ class PlayerShipsController < ApplicationController
     current_time = game_state.current_time
 
     # Calculate route using physics engine
+    # Using the new Orbit-based interface for cleaner separation of concerns
     begin
       result = SpaceTraders::Physics::TrajectoryPlanner.calculate_moving_target_trip(
         player_ship: ship,
-        destination: destination,
+        destination_position: destination.absolute_position,
+        destination_orbit: destination.orbit,
+        destination_angle: destination.orbital_angle,
         current_time: current_time
       )
     rescue => e

@@ -1,0 +1,101 @@
+<h2>Dashboard</h2>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <h3>Current Tick</h3>
+    <div class="value number"><%= @game_state.current_tick %></div>
+  </div>
+
+  <div class="stat-card">
+    <h3>Tick Rate</h3>
+    <div class="value number"><%= @game_state.tick_rate %>s</div>
+  </div>
+
+  <div class="stat-card">
+    <h3>Game Time</h3>
+    <div class="value number"><%= @game_state.current_time.round(2) %>s</div>
+  </div>
+
+  <div class="stat-card">
+    <h3>State</h3>
+    <div class="value">
+      <% if @game_state.running? %>
+        <span class="badge badge-running">RUNNING</span>
+      <% elsif @game_state.paused? %>
+        <span class="badge badge-paused">PAUSED</span>
+      <% else %>
+        <span class="badge badge-stopped">STOPPED</span>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <h3>Players</h3>
+    <div class="value number"><%= @player_count %></div>
+  </div>
+
+  <div class="stat-card">
+    <h3>Ships</h3>
+    <div class="value number"><%= @ship_count %></div>
+  </div>
+
+  <div class="stat-card">
+    <h3>Traveling Ships</h3>
+    <div class="value number"><%= @traveling_ships %></div>
+  </div>
+
+  <div class="stat-card">
+    <h3>Star Systems</h3>
+    <div class="value number"><%= @star_system_count %></div>
+  </div>
+
+  <div class="stat-card">
+    <h3>Celestial Objects</h3>
+    <div class="value number"><%= @celestial_object_count %></div>
+  </div>
+</div>
+
+<h2>Game State Details</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Current Tick</td>
+      <td class="number"><%= @game_state.current_tick %></td>
+    </tr>
+    <tr>
+      <td>Tick Rate (seconds/tick)</td>
+      <td class="number"><%= @game_state.tick_rate %></td>
+    </tr>
+    <tr>
+      <td>Current Time (seconds)</td>
+      <td class="number"><%= @game_state.current_time.round(2) %></td>
+    </tr>
+    <tr>
+      <td>State</td>
+      <td>
+        <% if @game_state.running? %>
+          <span class="badge badge-running">RUNNING</span>
+        <% elsif @game_state.paused? %>
+          <span class="badge badge-paused">PAUSED</span>
+        <% else %>
+          <span class="badge badge-stopped">STOPPED</span>
+        <% end %>
+      </td>
+    </tr>
+    <tr>
+      <td>Created At</td>
+      <td><%= @game_state.created_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+    </tr>
+    <tr>
+      <td>Updated At</td>
+      <td><%= @game_state.updated_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+    </tr>
+  </tbody>
+</table>

@@ -15,6 +15,12 @@ Rails.application.routes.draw do
   # Star systems
   get "star_systems/:name", to: "star_systems#show"
 
+  # Admin namespace
+  namespace :admin do
+    root to: "home#index"
+    resources :celestial_objects, only: [:index]
+  end
+
   # Defines the root path route ("/")
   # root "posts#index"
 end

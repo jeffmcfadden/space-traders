@@ -1,0 +1,55 @@
+<h2>Celestial Objects</h2>
+
+<p class="text-muted">
+  Total: <%= @celestial_objects.count %> objects |
+  Current Time: <span class="number"><%= @game_state.current_time.round(2) %>s</span>
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>Star System</th>
+      <th>Parent</th>
+      <th>Radius (km)</th>
+      <th>Angle (rad)</th>
+      <th>Angular Velocity</th>
+      <th>Position X (km)</th>
+      <th>Position Y (km)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @celestial_objects.each do |obj| %>
+      <tr>
+        <td><strong><%= obj.name %></strong></td>
+        <td>
+          <% case obj.celestial_type %>
+          <% when "star" %>
+            <span class="badge badge-star">STAR</span>
+          <% when "planet" %>
+            <span class="badge badge-planet">PLANET</span>
+          <% when "moon" %>
+            <span class="badge badge-moon">MOON</span>
+          <% when "asteroid" %>
+            <span class="badge badge-asteroid">ASTEROID</span>
+          <% when "station" %>
+            <span class="badge badge-station">STATION</span>
+          <% when "gate" %>
+            <span class="badge badge-gate">GATE</span>
+          <% else %>
+            <span class="badge"><%= obj.celestial_type.upcase %></span>
+          <% end %>
+        </td>
+        <td><%= obj.star_system&.name || "-" %></td>
+        <td><%= obj.parent&.name || "-" %></td>
+        <td class="number"><%= obj.orbital_radius.round(2) %></td>
+        <td class="number"><%= obj.orbital_angle.round(4) %></td>
+        <td class="number"><%= obj.angular_velocity.round(6) %></td>
+        <% position = obj.absolute_position.point %>
+        <td class="number"><%= position.x.round(2) %></td>
+        <td class="number"><%= position.y.round(2) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
