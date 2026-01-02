@@ -16,10 +16,19 @@ class PlayerShip < ApplicationRecord
   validate :validate_travel_state
   validate :validate_hull_health_max
 
+  # Time-based aliases for tick columns (database stores time values in seconds)
+  def arrival_time
+    arrival_tick
+  end
+
+  def arrival_time=(value)
+    self.arrival_tick = value
+  end
+
   def validate_travel_state
     if state == "traveling"
       errors.add(:destination_id, "must be present when traveling") if destination_id.blank?
-      errors.add(:arrival_tick, "must be present when traveling") if arrival_tick.blank?
+      errors.add(:arrival_time, "must be present when traveling") if arrival_time.blank?
     end
   end
 
@@ -119,6 +128,23 @@ class PlayerShip < ApplicationRecord
   # Calculate total thrust
   def total_thrust
     engines.sum(&:thrust)
+  end
+
+
+  # Get the ship's current position
+  # @param time [Numeric, nil] Current game time in seconds (required for traveling ships)
+  # @return [Position] the player ship's position
+  def position(time = nil)
+    case state
+    when "orbiting"
+      current_location.absolute_position
+    when "traveling"
+      raise ArgumentError, "time parameter required for traveling ships" unless time
+      CelestialNavigator.current_position(self, time) || current_location&.absolute_position
+    else
+      # For other states (mining, docked, jumping), use current location
+      current_location&.absolute_position
+    end
   end
 end
 

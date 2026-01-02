@@ -12,17 +12,17 @@ module SpaceTraders
         :feasible,             # Boolean: can the ship make this journey?
         :distance,             # Distance in km
         :travel_plan,          # TravelCalculator::TravelPlan object
-        :arrival_tick,         # Tick when ship arrives
+        :arrival_time,         # Time when ship arrives (in seconds)
         :fuel_check,           # Hash with fuel info
         :errors                # Array of error messages if not feasible
       )
 
       # Result object for moving target calculation
       MovingTargetResult = Struct.new(
-        :start_position,       # Hash { x: Integer, y: Integer } in km
-        :end_position,         # Hash { x: Integer, y: Integer } in km
+        :start_position,       # Position object representing start location
+        :end_position,         # Position object representing arrival location
         :travel_plan,          # TravelCalculator::TravelPlan object
-        :total_ticks,          # Total ticks for journey
+        :total_time,           # Total time for journey in seconds
         :converged,            # Boolean: did calculation converge?
         :iterations            # Number of iterations used
       )
@@ -38,10 +38,10 @@ module SpaceTraders
       # Plan a trajectory from current location to destination
       # @param player_ship [PlayerShip] The ship making the journey
       # @param destination [CelestialObject] Destination object
-      # @param current_tick [Integer] Current game tick
+      # @param current_time [Numeric] Current game time in seconds
       # @param coast_distance [Float] Optional coast distance in km
       # @return [TrajectoryPlan] Complete trajectory plan
-      def self.plan_trajectory(player_ship:, destination:, current_tick:, coast_distance: 0.0)
+      def self.plan_trajectory(player_ship:, destination:, current_time:, coast_distance: 0.0)
         errors = []
 
         # Validate ship state
@@ -106,9 +106,9 @@ module SpaceTraders
           errors << "Insufficient fuel: #{fuel_check[:required].round(2)} kg required, #{fuel_check[:available].round(2)} kg available"
         end
 
-        # Calculate arrival tick
-        arrival_tick = TravelCalculator.arrival_tick(
-          current_tick,
+        # Calculate arrival time
+        arrival_time = TravelCalculator.arrival_time(
+          current_time,
           travel_plan.total_time
         )
 
@@ -119,7 +119,7 @@ module SpaceTraders
           feasible,
           distance,
           travel_plan,
-          arrival_tick,
+          arrival_time,
           fuel_check,
           errors
         )
@@ -129,10 +129,10 @@ module SpaceTraders
       # Iteratively converges on destination position
       # @param player_ship [PlayerShip] The ship making the journey
       # @param destination [CelestialObject] Destination object
-      # @param current_tick [Integer] Current game tick
+      # @param current_time [Numeric] Current game time in seconds
       # @param coast_distance [Float] Optional coast distance in km
       # @return [MovingTargetResult] Complete calculation result
-      def self.calculate_moving_target_trip(player_ship:, destination:, current_tick:, coast_distance: 0.0)
+      def self.calculate_moving_target_trip(player_ship:, destination:, current_time:, coast_distance: 0.0)
         # Get starting position
         current_location = player_ship.current_location
         start_pos = OrbitalCalculator.absolute_position(current_location)
@@ -155,7 +155,7 @@ module SpaceTraders
 
         # Initial estimate: destination position now
         dest_pos = OrbitalCalculator.absolute_position(destination)
-        distance = OrbitalCalculator.distance_between_positions(start_pos, dest_pos)
+        distance = start_pos.distance_to(dest_pos)
 
         # Calculate initial travel plan
         travel_plan = TravelCalculator.calculate_travel(
@@ -176,30 +176,10 @@ module SpaceTraders
           iterations = iteration + 1
 
           # Calculate where destination will be after travel_time
-          predicted_angle = destination.orbital_angle
-          if destination.angular_velocity && destination.angular_velocity != 0
-            predicted_angle = OrbitalCalculator.update_angle(
-              destination.orbital_angle,
-              destination.angular_velocity,
-              travel_time
-            )
-          end
-
-          # Calculate predicted position (rounded to km)
-          predicted_pos = if destination.parent_id
-            parent_pos = OrbitalCalculator.absolute_position(destination.parent)
-            x_offset = destination.orbital_radius * Math.cos(predicted_angle)
-            y_offset = destination.orbital_radius * Math.sin(predicted_angle)
-            {
-              x: (parent_pos[:x] + x_offset).round,
-              y: (parent_pos[:y] + y_offset).round
-            }
-          else
-            { x: 0, y: 0 }  # Star at origin
-          end
+          predicted_pos = destination.position_in(travel_time)
 
           # Calculate distance to predicted position
-          distance = OrbitalCalculator.distance_between_positions(start_pos, predicted_pos)
+          distance = start_pos.distance_to(predicted_pos)
 
           # Recalculate travel time to this position
           new_travel_plan = TravelCalculator.calculate_travel(
@@ -212,7 +192,7 @@ module SpaceTraders
           )
 
           # Check convergence
-          pos_diff = OrbitalCalculator.distance_between_positions(dest_pos, predicted_pos)
+          pos_diff = dest_pos.distance_to(predicted_pos)
 
           if pos_diff < POSITION_TOLERANCE
             converged = true
@@ -227,17 +207,14 @@ module SpaceTraders
           travel_plan = new_travel_plan
         end
 
-        # Calculate total ticks
-        total_ticks = TravelCalculator.arrival_tick(
-          current_tick,
-          travel_plan.total_time
-        ) - current_tick
+        # Total travel time is already in seconds
+        total_time = travel_plan.total_time
 
         MovingTargetResult.new(
           start_pos,
           dest_pos,
           travel_plan,
-          total_ticks,
+          total_time,
           converged,
           iterations
         )

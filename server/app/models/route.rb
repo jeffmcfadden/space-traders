@@ -11,9 +11,9 @@ class Route < ApplicationRecord
   validates :acceleration_rate, numericality: { greater_than_or_equal_to: 0 }
   validates :max_velocity, numericality: { greater_than_or_equal_to: 0 }
   validates :fuel_required, numericality: { greater_than_or_equal_to: 0 }
-  validate :tick_offsets_in_logical_order
+  validate :time_offsets_in_logical_order
 
-  def tick_offsets_in_logical_order
+  def time_offsets_in_logical_order
     if accel_end_tick_offset && coast_end_tick_offset && accel_end_tick_offset > coast_end_tick_offset
       errors.add(:accel_end_tick_offset, "must be <= coast_end_tick_offset")
     end
@@ -21,6 +21,39 @@ class Route < ApplicationRecord
     if coast_end_tick_offset && end_tick_offset && coast_end_tick_offset > end_tick_offset
       errors.add(:coast_end_tick_offset, "must be <= end_tick_offset")
     end
+  end
+
+  # Time-based aliases for tick columns (database stores time values in seconds)
+  def start_time
+    start_tick
+  end
+
+  def start_time=(value)
+    self.start_tick = value
+  end
+
+  def accel_end_time_offset
+    accel_end_tick_offset
+  end
+
+  def accel_end_time_offset=(value)
+    self.accel_end_tick_offset = value
+  end
+
+  def coast_end_time_offset
+    coast_end_tick_offset
+  end
+
+  def coast_end_time_offset=(value)
+    self.coast_end_tick_offset = value
+  end
+
+  def end_time_offset
+    end_tick_offset
+  end
+
+  def end_time_offset=(value)
+    self.end_tick_offset = value
   end
 
   # Get start position as hash
@@ -43,82 +76,84 @@ class Route < ApplicationRecord
     { x: end_x, y: end_y }
   end
 
-  # Calculate absolute tick when route ends
-  def end_tick
-    start_tick + end_tick_offset
+  # Calculate absolute time when route ends (in seconds)
+  def end_time
+    start_time + end_time_offset
   end
 
-  # Calculate absolute tick when acceleration phase ends
-  def accel_end_tick
-    start_tick + accel_end_tick_offset
+  # Calculate absolute time when acceleration phase ends (in seconds)
+  def accel_end_time
+    start_time + accel_end_time_offset
   end
 
-  # Calculate absolute tick when coast phase ends
-  def coast_end_tick
-    start_tick + coast_end_tick_offset
+  # Calculate absolute time when coast phase ends (in seconds)
+  def coast_end_time
+    start_time + coast_end_time_offset
   end
 
-  # Check if route is complete at given tick
-  def complete_at_tick?(tick)
-    tick >= end_tick
+  # Check if route is complete at given time
+  # @param time [Numeric] The game time in seconds
+  # @return [Boolean]
+  def complete_at_time?(time)
+    time >= end_time
   end
 
-  # Determine which phase the route is in at a given tick
-  # @param tick [Integer] The game tick to check
+  # Determine which phase the route is in at a given time
+  # @param time [Numeric] The game time in seconds to check
   # @return [Symbol] :acceleration, :coast, :deceleration, or :complete
-  def phase_at_tick(tick)
-    return :complete if tick >= end_tick
+  def phase_at_time(time)
+    return :complete if time >= end_time
 
-    offset = tick - start_tick
+    offset = time - start_time
 
-    if offset < accel_end_tick_offset
+    if offset < accel_end_time_offset
       :acceleration
-    elsif offset < coast_end_tick_offset
+    elsif offset < coast_end_time_offset
       :coast
     else
       :deceleration
     end
   end
 
-  # Calculate position at a given tick using linear interpolation
-  # @param tick [Integer] The game tick
+  # Calculate position at a given time using linear interpolation
+  # @param time [Numeric] The game time in seconds
   # @return [Hash] { x: Integer, y: Integer } position in km
-  def position_at_tick(tick)
-    return end_position if tick >= end_tick
-    return start_position if tick <= start_tick
+  def position_at_time(time)
+    return end_position if time >= end_time
+    return start_position if time <= start_time
 
-    offset = tick - start_tick
-    phase = phase_at_tick(tick)
+    offset = time - start_time
+    phase = phase_at_time(time)
 
     case phase
     when :acceleration
       # Interpolate between start and accel_end
-      progress = offset.to_f / accel_end_tick_offset
+      progress = offset.to_f / accel_end_time_offset
       interpolate_position(start_position, accel_end_position, progress)
     when :coast
       # Interpolate between accel_end and coast_end
-      phase_offset = offset - accel_end_tick_offset
-      phase_duration = coast_end_tick_offset - accel_end_tick_offset
+      phase_offset = offset - accel_end_time_offset
+      phase_duration = coast_end_time_offset - accel_end_time_offset
       progress = phase_duration > 0 ? phase_offset.to_f / phase_duration : 1.0
       interpolate_position(accel_end_position, coast_end_position, progress)
     when :deceleration
       # Interpolate between coast_end and end
-      phase_offset = offset - coast_end_tick_offset
-      phase_duration = end_tick_offset - coast_end_tick_offset
+      phase_offset = offset - coast_end_time_offset
+      phase_duration = end_time_offset - coast_end_time_offset
       progress = phase_duration > 0 ? phase_offset.to_f / phase_duration : 1.0
       interpolate_position(coast_end_position, end_position, progress)
     end
   end
 
-  # Calculate velocity at a given tick
-  # @param tick [Integer] The game tick
+  # Calculate velocity at a given time
+  # @param time [Numeric] The game time in seconds
   # @return [Float] Velocity in km/s
-  def velocity_at_tick(tick)
-    return 0.0 if tick >= end_tick
-    return 0.0 if tick < start_tick
+  def velocity_at_time(time)
+    return 0.0 if time >= end_time
+    return 0.0 if time < start_time
 
-    offset = tick - start_tick
-    phase = phase_at_tick(tick)
+    offset = time - start_time
+    phase = phase_at_time(time)
 
     case phase
     when :acceleration
@@ -130,14 +165,23 @@ class Route < ApplicationRecord
       max_velocity
     when :deceleration
       # Velocity decreases from max to zero
-      phase_offset = offset - coast_end_tick_offset
-      phase_duration = end_tick_offset - coast_end_tick_offset
+      phase_offset = offset - coast_end_time_offset
+      phase_duration = end_time_offset - coast_end_time_offset
       progress = phase_duration > 0 ? phase_offset.to_f / phase_duration : 1.0
       max_velocity * (1.0 - progress)
     else
       0.0
     end
   end
+
+  # Legacy tick-based methods (for backwards compatibility)
+  alias_method :end_tick, :end_time
+  alias_method :accel_end_tick, :accel_end_time
+  alias_method :coast_end_tick, :coast_end_time
+  alias_method :complete_at_tick?, :complete_at_time?
+  alias_method :phase_at_tick, :phase_at_time
+  alias_method :position_at_tick, :position_at_time
+  alias_method :velocity_at_tick, :velocity_at_time
 
   private
 

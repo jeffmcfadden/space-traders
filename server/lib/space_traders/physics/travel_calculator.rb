@@ -142,15 +142,16 @@ module SpaceTraders
 
       public
 
-      # Calculate the tick when a ship will arrive
-      # @param current_tick [Integer] Current game tick
+      # Calculate the time when a ship will arrive
+      # @param current_time [Numeric] Current game time in seconds
       # @param travel_time [Float] Travel time in seconds
-      # @param tick_duration [Float] Duration of one tick in seconds
-      # @return [Integer] Arrival tick
-      def self.arrival_tick(current_tick, travel_time, tick_duration = DEFAULT_TICK_DURATION)
-        ticks_to_travel = (travel_time / tick_duration).ceil
-        current_tick + ticks_to_travel
+      # @return [Float] Arrival time in seconds
+      def self.arrival_time(current_time, travel_time)
+        current_time + travel_time
       end
+
+      # Legacy tick-based method (for backwards compatibility)
+      alias_method :arrival_tick, :arrival_time
 
       # Calculate total ship mass including all components
       # @param ship [Ship] Ship model with base_mass

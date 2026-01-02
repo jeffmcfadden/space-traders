@@ -1,3 +1,6 @@
+require_relative '../../lib/space_traders/physics/position'
+require_relative '../../lib/space_traders/physics/point'
+
 class CelestialObject < ApplicationRecord
   VALID_TYPES = %w[star planet moon asteroid station gate].freeze
 
@@ -43,21 +46,43 @@ class CelestialObject < ApplicationRecord
   end
 
   # Calculate absolute position (accounting for parent orbits)
-  # Returns integer coordinates (km precision)
+  # @return [Position] Absolute position in polar coordinates
   def absolute_position
     if parent
-      parent_pos = parent.absolute_position
-      # Add this object's position relative to parent (rounded to km)
-      {
-        x: (parent_pos[:x] + orbital_radius * Math.cos(orbital_angle)).round,
-        y: (parent_pos[:y] + orbital_radius * Math.sin(orbital_angle)).round
-      }
+      # Get parent's position and convert to Point for vector addition
+      parent_pos = parent.absolute_position.point
+      # Calculate our position relative to parent
+      relative_pos = Point.from_polar(orbital_radius, orbital_angle)
+      # Add positions in Cartesian space
+      absolute_point = parent_pos + relative_pos
+      # Convert back to Position
+      Position.from_point(absolute_point)
     else
-      # Root object (star)
-      {
-        x: (orbital_radius * Math.cos(orbital_angle)).round,
-        y: (orbital_radius * Math.sin(orbital_angle)).round
-      }
+      # No parent, so our orbital coordinates are absolute
+      Position.new(radius: orbital_radius, theta: orbital_angle)
+    end
+  end
+  alias_method :position, :absolute_position
+
+  # Predict position after given seconds (accounting for orbital motion)
+  # @param seconds [Numeric] Time in seconds
+  # @return [Position] Predicted absolute position
+  def position_in(seconds)
+    # Calculate future orbital angle
+    future_angle = (orbital_angle + angular_velocity * seconds) % (2 * Math::PI)
+
+    if parent
+      # Get parent's future position and convert to Point for vector addition
+      parent_pos = parent.position_in(seconds).point
+      # Calculate our position relative to parent at future time
+      relative_pos = Point.from_polar(orbital_radius, future_angle)
+      # Add positions in Cartesian space
+      absolute_point = parent_pos + relative_pos
+      # Convert back to Position
+      Position.from_point(absolute_point)
+    else
+      # No parent, so our orbital coordinates are absolute
+      Position.new(radius: orbital_radius, theta: future_angle)
     end
   end
 

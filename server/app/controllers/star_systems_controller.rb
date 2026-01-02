@@ -21,7 +21,7 @@ class StarSystemsController < ApplicationController
         angular_velocity: obj.angular_velocity,
         radius: obj.radius,
         mass: obj.mass,
-        position: obj.absolute_position
+        position: obj.absolute_position.point.to_h  # Convert Position to Cartesian coordinates
       }
     end
 

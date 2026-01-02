@@ -26,54 +26,30 @@ module SpaceTraders
         normalized < 0 ? normalized + TWO_PI : normalized
       end
 
-      # Calculate the absolute x, y position of a celestial object
-      # Recursively calculates position considering all parent objects
+      # Calculate the absolute position of a celestial object
+      # Delegates to the object's absolute_position method
       # @param object [CelestialObject] The celestial object
-      # @return [Hash] { x: Integer, y: Integer } position in km
+      # @return [Position] Absolute position
       def self.absolute_position(object)
-        # Base case: star at origin
-        if object.parent_id.nil?
-          return { x: 0, y: 0 }
-        end
-
-        # Get parent position
-        parent = object.parent
-        parent_pos = absolute_position(parent)
-
-        # Calculate this object's position relative to parent
-        x_offset = object.orbital_radius * Math.cos(object.orbital_angle)
-        y_offset = object.orbital_radius * Math.sin(object.orbital_angle)
-
-        # Return absolute position (rounded to km)
-        {
-          x: (parent_pos[:x] + x_offset).round,
-          y: (parent_pos[:y] + y_offset).round
-        }
+        object.absolute_position
       end
 
       # Calculate distance between two celestial objects
       # @param object1 [CelestialObject] First object
       # @param object2 [CelestialObject] Second object
-      # @return [Integer] Distance in km
+      # @return [Float] Distance in km
       def self.distance_between(object1, object2)
         pos1 = absolute_position(object1)
         pos2 = absolute_position(object2)
-
-        dx = pos2[:x] - pos1[:x]
-        dy = pos2[:y] - pos1[:y]
-
-        Math.sqrt(dx * dx + dy * dy).round
+        pos1.distance_to(pos2)
       end
 
       # Calculate distance between two positions
-      # @param pos1 [Hash] { x: Integer, y: Integer }
-      # @param pos2 [Hash] { x: Integer, y: Integer }
-      # @return [Integer] Distance in km
+      # @param pos1 [Position] First position
+      # @param pos2 [Position] Second position
+      # @return [Float] Distance in km
       def self.distance_between_positions(pos1, pos2)
-        dx = pos2[:x] - pos1[:x]
-        dy = pos2[:y] - pos1[:y]
-
-        Math.sqrt(dx * dx + dy * dy).round
+        pos1.distance_to(pos2)
       end
 
       # Calculate angular velocity from orbital period

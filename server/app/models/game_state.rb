@@ -20,6 +20,13 @@ class GameState < ApplicationRecord
     update(current_tick: current_tick + 1)
   end
 
+  # Get current game time in seconds
+  # Converts the tick counter to seconds using the tick_rate
+  # @return [Float] Current game time in seconds
+  def current_time
+    current_tick * tick_rate
+  end
+
   # Start the game
   def start!
     update(status: "running", started_at: Time.now)

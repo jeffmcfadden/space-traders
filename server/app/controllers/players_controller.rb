@@ -10,12 +10,14 @@ class PlayersController < ApplicationController
     ship = player.main_ship
 
     if ship
-      # Get current game tick
-      current_tick = GameState.instance.current_tick
+      # Get current game time
+      game_state = GameState.instance
+      current_time = game_state.current_time
 
       # Get position - if traveling, use route position; otherwise use location
       if ship.traveling?
-        position = CelestialNavigator.current_position(ship, current_tick) || { x: 0, y: 0 }
+        position_obj = CelestialNavigator.current_position(ship, current_time)
+        position = position_obj ? position_obj.point.to_h : { x: 0, y: 0 }
         location_name = "In transit"
         location_data = {
           id: ship.current_location.id,
@@ -25,7 +27,7 @@ class PlayersController < ApplicationController
         }
       else
         location = ship.current_location
-        position = location.absolute_position
+        position = location.absolute_position.point.to_h
         location_name = location.name
         location_data = {
           id: location.id,
@@ -67,16 +69,16 @@ class PlayersController < ApplicationController
           id: destination.id,
           name: destination.name,
           type: destination.celestial_type,
-          arrival_tick: ship.arrival_tick
+          arrival_time: ship.arrival_time
         }
 
         # Get travel progress from CelestialNavigator
-        progress = CelestialNavigator.travel_progress(ship, current_tick)
+        progress = CelestialNavigator.travel_progress(ship, current_time)
         if progress
           ship_data[:travel] = {
-            current_tick: progress[:current_tick],
-            end_tick: progress[:end_tick],
-            ticks_remaining: progress[:remaining_ticks],
+            current_time: progress[:current_time],
+            end_time: progress[:end_time],
+            time_remaining: progress[:remaining_time],
             progress_percent: progress[:progress_percent],
             phase: progress[:phase],
             velocity_km_s: progress[:velocity]

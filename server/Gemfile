@@ -51,3 +51,7 @@ group :development, :test do
   # Annotate models with schema information
   gem "annotaterb"
 end
+
+group :test do
+  gem "minitest-rails"
+end
