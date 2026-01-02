@@ -9,12 +9,9 @@ module SpaceTraders
     class TrajectoryPlanner
       # Result object for trajectory planning
       TrajectoryPlan = Struct.new(
-        :feasible,             # Boolean: can the ship make this journey?
         :distance,             # Distance in km
         :travel_plan,          # TravelCalculator::TravelPlan object
-        :arrival_time,         # Time when ship arrives (in seconds)
-        :fuel_check,           # Hash with fuel info
-        :errors                # Array of error messages if not feasible
+        :arrival_time          # Time when ship arrives (in seconds)
       )
 
       # Result object for moving target calculation
@@ -35,76 +32,24 @@ module SpaceTraders
       # Acceptable error margin in km for destination position
       POSITION_TOLERANCE = 250.0  # 250 km
 
-      # Plan a trajectory from current location to destination
+      # Plan a trajectory from current location to destination (simplified)
       # @param player_ship [PlayerShip] The ship making the journey
       # @param destination [CelestialObject] Destination object
       # @param current_time [Numeric] Current game time in seconds
-      # @param coast_distance [Float] Optional coast distance in km
+      # @param acceleration [Float] Acceleration rate in km/s² (default: 0.01)
       # @return [TrajectoryPlan] Complete trajectory plan
-      def self.plan_trajectory(player_ship:, destination:, current_time:, coast_distance: 0.0)
-        errors = []
-
-        # Validate ship state
-        unless player_ship.orbiting?
-          errors << "Ship must be in orbiting state to initiate travel"
-        end
-
+      def self.plan_trajectory(player_ship:, destination:, current_time:, acceleration: 0.01)
         # Get current and destination positions
         current_location = player_ship.current_location
 
         # Calculate distance
         distance = OrbitalCalculator.distance_between(current_location, destination)
 
-        # Get ship capabilities
-        ship = player_ship.ship
-        engines = get_ship_engines(player_ship)
-
-        if engines.empty?
-          errors << "Ship has no engines equipped"
-          return TrajectoryPlan.new(false, distance, nil, nil, nil, errors)
-        end
-
-        # Calculate thrust and efficiency
-        total_thrust = FuelCalculator.total_thrust(engines)
-        engine_efficiency = FuelCalculator.combined_efficiency(engines)
-
-        # Calculate ship mass
-        equipment_mass = calculate_equipment_mass(player_ship)
-        cargo_mass = player_ship.cargo_mass
-        fuel_mass = player_ship.fuel
-
-        total_mass = TravelCalculator.total_ship_mass(
-          ship,
-          equipment_mass,
-          cargo_mass,
-          fuel_mass
+        # Calculate travel plan with constant acceleration
+        travel_plan = TravelCalculator.calculate_travel(
+          distance: distance,
+          acceleration: acceleration
         )
-
-        # Calculate travel plan
-        begin
-          travel_plan = TravelCalculator.calculate_travel(
-            distance: distance,
-            ship_mass: total_mass,
-            total_thrust: total_thrust,
-            max_acceleration: ship.max_acceleration,
-            engine_efficiency: engine_efficiency,
-            coast_distance: coast_distance
-          )
-        rescue ArgumentError => e
-          errors << "Travel calculation error: #{e.message}"
-          return TrajectoryPlan.new(false, distance, nil, nil, nil, errors)
-        end
-
-        # Check fuel availability
-        fuel_check = {
-          required: travel_plan.fuel_required,
-          available: player_ship.fuel,
-          sufficient: player_ship.fuel >= travel_plan.fuel_required
-        }
-
-        unless fuel_check[:sufficient]
-          errors << "Insufficient fuel: #{fuel_check[:required].round(2)} kg required, #{fuel_check[:available].round(2)} kg available"
-        end
 
         # Calculate arrival time
         arrival_time = TravelCalculator.arrival_time(
@@ -112,20 +57,14 @@ module SpaceTraders
           travel_plan.total_time
         )
 
-        # Determine if trajectory is feasible
-        feasible = errors.empty?
-
         TrajectoryPlan.new(
-          feasible,
           distance,
           travel_plan,
-          arrival_time,
-          fuel_check,
-          errors
+          arrival_time
         )
       end
 
-      # Calculate trip accounting for moving target (orbital motion during travel)
+      # Calculate trip accounting for moving target (orbital motion during travel) - simplified
       # Iteratively converges on destination position
       #
       # Can be called in two ways:
@@ -138,10 +77,6 @@ module SpaceTraders
       #    )
       #
       # 2. With an Orbit directly (for simple orbits without parents or custom trajectories):
-      #    # Example: Intercept an object in a 100,000 km circular orbit
-      #    orbit = Orbit.new(radius: 100_000, angular_velocity: 0.001)
-      #    position = orbit.position_at(angle: Math::PI / 4)  # Currently at 45 degrees
-      #
       #    calculate_moving_target_trip(
       #      player_ship: ship,
       #      destination_position: position,
@@ -152,10 +87,10 @@ module SpaceTraders
       #
       # @param player_ship [PlayerShip] The ship making the journey
       # @param destination_position [Position] Current absolute position of the destination
-      # @param destination_orbit [Orbit] Orbit describing the destination's motion (relative to parent or absolute)
+      # @param destination_orbit [Orbit] Orbit describing the destination's motion
       # @param destination_angle [Numeric] Current angle in the orbit (radians)
       # @param current_time [Numeric] Current game time in seconds
-      # @param coast_distance [Float] Optional coast distance in km
+      # @param acceleration [Float] Acceleration rate in km/s² (default: 0.01)
       # @param destination [CelestialObject, nil] CelestialObject (recommended for objects with parents)
       # @return [MovingTargetResult] Complete calculation result
       def self.calculate_moving_target_trip(
@@ -164,7 +99,7 @@ module SpaceTraders
         destination_orbit: nil,
         destination_angle: nil,
         current_time:,
-        coast_distance: 0.0,
+        acceleration: 0.01,
         destination: nil
       )
         # Determine which mode we're in
@@ -197,22 +132,6 @@ module SpaceTraders
         current_location = player_ship.current_location
         start_pos = OrbitalCalculator.absolute_position(current_location)
 
-        # Get ship capabilities
-        ship = player_ship.ship
-        engines = get_ship_engines(player_ship)
-
-        raise "Ship has no engines equipped" if engines.empty?
-
-        total_thrust = FuelCalculator.total_thrust(engines)
-        engine_efficiency = FuelCalculator.combined_efficiency(engines)
-        equipment_mass = calculate_equipment_mass(player_ship)
-        total_mass = TravelCalculator.total_ship_mass(
-          ship,
-          equipment_mass,
-          player_ship.cargo_mass,
-          player_ship.fuel
-        )
-
         # Initial estimate: destination position now
         dest_pos = destination_position
         distance = start_pos.distance_to(dest_pos)
@@ -220,11 +139,7 @@ module SpaceTraders
         # Calculate initial travel plan
         travel_plan = TravelCalculator.calculate_travel(
           distance: distance,
-          ship_mass: total_mass,
-          total_thrust: total_thrust,
-          max_acceleration: ship.max_acceleration,
-          engine_efficiency: engine_efficiency,
-          coast_distance: coast_distance
+          acceleration: acceleration
         )
         travel_time = travel_plan.total_time
 
@@ -236,7 +151,6 @@ module SpaceTraders
           iterations = iteration + 1
 
           # Calculate where destination will be after travel_time
-          # Use the prediction function (handles both simple orbits and parent orbits)
           predicted_pos = predict_position.call(travel_time)
 
           # Calculate distance to predicted position
@@ -245,11 +159,7 @@ module SpaceTraders
           # Recalculate travel time to this position
           new_travel_plan = TravelCalculator.calculate_travel(
             distance: distance,
-            ship_mass: total_mass,
-            total_thrust: total_thrust,
-            max_acceleration: ship.max_acceleration,
-            engine_efficiency: engine_efficiency,
-            coast_distance: coast_distance
+            acceleration: acceleration
           )
 
           # Check convergence
@@ -279,44 +189,6 @@ module SpaceTraders
           converged,
           iterations
         )
-      end
-
-      private
-
-      # Get engine data from player ship equipment
-      # @param player_ship [PlayerShip]
-      # @return [Array<Hash>] Array of { thrust: Float, efficiency: Float }
-      def self.get_ship_engines(player_ship)
-        player_ship.equipment
-          .where(equipment_type: "Engine")
-          .all
-          .map do |equipment|
-            engine = equipment.equipment
-            {
-              thrust: engine.thrust,
-              efficiency: engine.efficiency
-            }
-          end
-      end
-
-      # Calculate total equipment mass
-      # @param player_ship [PlayerShip]
-      # @return [Float] Total equipment mass in kg
-      def self.calculate_equipment_mass(player_ship)
-        total_mass = 0.0
-
-        player_ship.equipment.each do |equip|
-          case equip.equipment_type
-          when "Engine"
-            total_mass += equip.equipment.mass
-          when "Armor"
-            total_mass += equip.equipment.mass
-          when "Item"
-            total_mass += equip.equipment.mass
-          end
-        end
-
-        total_mass
       end
     end
   end

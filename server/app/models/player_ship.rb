@@ -165,6 +165,88 @@ class PlayerShip < ApplicationRecord
       orbital_angle: rand * 2 * Math::PI  # Random position in orbit
     )
   end
+
+  # Initiate travel to a destination
+  # @param destination [CelestialObject] Destination to travel to
+  # @param acceleration [Float] Acceleration rate in km/s² (default: 0.01)
+  # @return [Hash] Result with route info, or error
+  def travel_to(destination:, acceleration: 0.01)
+    # Validate ship state
+    unless orbiting?
+      return { error: "Ship is already #{state}", success: false }
+    end
+
+    # Can't travel to current location
+    if current_location == destination
+      return { error: "Already at #{destination.name}", success: false }
+    end
+
+    # Get current game time
+    game_state = GameState.instance
+    current_time = game_state.current_time
+
+    # Calculate route using simplified physics engine
+    begin
+      result = SpaceTraders::Physics::TrajectoryPlanner.calculate_moving_target_trip(
+        player_ship: self,
+        destination: destination,
+        current_time: current_time,
+        acceleration: acceleration
+      )
+    rescue => e
+      return { error: "Route calculation failed: #{e.message}", success: false }
+    end
+
+    # Check if calculation converged
+    unless result.converged
+      return {
+        error: "Route calculation did not converge after #{result.iterations} iterations",
+        success: false
+      }
+    end
+
+    # Get travel plan and positions
+    travel_plan = result.travel_plan
+    start_position_obj = result.start_position
+    end_position_obj = result.end_position
+    total_time = result.total_time
+    arrival_time = current_time + total_time
+
+    # Convert Position objects to Cartesian coordinates for storage
+    start_point = start_position_obj.point
+    end_point = end_position_obj.point
+
+    # Create route record
+    route = routes.create!(
+      start_x: start_point.x.round,
+      start_y: start_point.y.round,
+      end_x: end_point.x.round,
+      end_y: end_point.y.round,
+      start_time: current_time,
+      midpoint_time_offset: travel_plan.acceleration_time,
+      end_time_offset: total_time,
+      acceleration_rate: acceleration,
+      max_velocity: travel_plan.max_velocity
+    )
+
+    # Update ship state (no fuel deduction in simplified model)
+    update!(
+      state: "traveling",
+      destination: destination,
+      arrival_time: arrival_time
+    )
+
+    {
+      success: true,
+      route: route,
+      destination: destination,
+      start_time: current_time,
+      arrival_time: arrival_time,
+      total_time: total_time,
+      iterations: result.iterations,
+      travel_plan: travel_plan
+    }
+  end
 end
 
 # == Schema Information

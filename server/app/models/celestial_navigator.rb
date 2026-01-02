@@ -59,9 +59,8 @@ class CelestialNavigator
     route = ship.routes.order(created_at: :desc).first
     return nil unless route
 
-    # Calculate position along route and convert to Position
-    pos_hash = route.position_at_time(current_time)
-    SpaceTraders::Physics::Position.from_cartesian(x: pos_hash[:x], y: pos_hash[:y])
+    # Calculate position along route (already returns a Position object)
+    route.position_at_time(current_time)
   end
 
   # Get current velocity of a traveling ship
@@ -81,7 +80,7 @@ class CelestialNavigator
   # Get current phase of travel
   # @param ship [PlayerShip] The ship
   # @param current_time [Numeric] Current game time in seconds
-  # @return [Symbol, nil] Phase (:acceleration, :coast, :deceleration, :complete) or nil
+  # @return [Symbol, nil] Phase (:acceleration, :deceleration, :complete) or nil
   def self.current_phase(ship, current_time)
     return nil unless ship.traveling?
 
