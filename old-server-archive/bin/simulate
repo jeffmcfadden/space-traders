@@ -1,6 +1,0 @@
-#!/usr/bin/env ruby
-
-# Simulation runner - will be implemented in Phase 3
-puts "Simulation engine not yet implemented (Phase 3)"
-puts "Usage: bin/simulate [start|step|status]"
-exit 1

@@ -147,6 +147,23 @@ class PlayerShip < ApplicationRecord
     end
   end
 
+  # Get the ship's current velocity
+  # @return [Float, nil] Velocity in m/s if traveling, nil otherwise
+  def velocity
+    return nil unless traveling?
+
+    game_state = GameState.instance
+    current_time = game_state.current_time
+
+    # Get the active route
+    route = routes.order(start_time: :desc).first
+    return nil unless route
+
+    # Get velocity in km/s and convert to m/s
+    velocity_km_s = route.velocity_at_time(current_time)
+    velocity_km_s * 1000.0
+  end
+
   # Instantly teleport ship to a destination (for debugging)
   # @param celestial_object [CelestialObject] Destination to warp to
   # @return [Boolean] true if successful
@@ -168,9 +185,9 @@ class PlayerShip < ApplicationRecord
 
   # Initiate travel to a destination
   # @param destination [CelestialObject] Destination to travel to
-  # @param acceleration [Float] Acceleration rate in km/s² (default: 0.01)
+  # @param acceleration [Float] Acceleration rate in m/s² (default: 10)
   # @return [Hash] Result with route info, or error
-  def travel_to(destination:, acceleration: 0.01)
+  def travel_to(destination:, acceleration: 10)
     # Validate ship state
     unless orbiting?
       return { error: "Ship is already #{state}", success: false }
@@ -254,7 +271,7 @@ end
 # Table name: player_ships
 #
 #  id                  :integer          not null, primary key
-#  arrival_tick        :integer
+#  arrival_tick        :float
 #  fuel                :float
 #  hull_health         :float
 #  name                :string

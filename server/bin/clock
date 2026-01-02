@@ -5,6 +5,12 @@
 
 require_relative "../config/environment"
 
+UNIVERSE_SECONDS_PER_TICK = 300
+
+TPS_TARGET = 2.0 # Ticks per second
+
+TICK_LENGTH_TARGET = 1.0 / TPS_TARGET # In seconds. Lower is faster.
+
 # Graceful shutdown handling
 @running = true
 Signal.trap("INT") { @running = false }
@@ -24,7 +30,7 @@ loop do
     loop_start = Time.now
 
     # Advance universe by one tick
-    Universe.tick(300)  # Advance by 5 minutes per tick
+    Universe.tick(UNIVERSE_SECONDS_PER_TICK)
     tick_count += 1
 
     # Calculate timing info
@@ -37,13 +43,13 @@ loop do
     end
 
     # Sleep for remainder of the second
-    sleep_time = [1.0 - duration, 0].max
+    sleep_time = [TICK_LENGTH_TARGET - duration, 0].max
     sleep(sleep_time) if sleep_time > 0
 
   rescue => e
     puts "ERROR: Universe tick failed: #{e.message}"
     puts e.backtrace.first(5).join("\n")
-    sleep 1
+    sleep TICK_LENGTH_TARGET
   end
 end
 

@@ -1,7 +1,7 @@
 <h2>Solar System Map</h2>
 
 <p class="text-muted">
-  Current Time: <span class="number"><%= @game_state.current_time.round(2) %>s</span>
+  Current Time: Day <span class="number"><%= (@game_state.current_time / 86400.0).round(2) %></span>
 </p>
 
 <% if @star_system %>
@@ -18,7 +18,7 @@
       <% @celestial_objects.where(celestial_type: 'planet').each do |planet| %>
         <% if planet.orbital_radius > 0 %>
           <circle cx="500" cy="500" r="<%= planet.orbital_radius * @scale %>"
-                  fill="none" stroke="#1a1a2e" stroke-width="1" opacity="0.3"/>
+                  fill="none" stroke="#555555" stroke-width="1" opacity="0.3"/>
         <% end %>
       <% end %>
 

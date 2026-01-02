@@ -1,13 +1,14 @@
 require_relative '../../lib/space_traders/physics/position'
 require_relative '../../lib/space_traders/physics/point'
+require_relative '../../lib/space_traders/physics/constant_acceleration_travel'
 
 class Route < ApplicationRecord
   belongs_to :player_ship
 
   validates :player_ship_id, :start_x, :start_y, :end_x, :end_y,
-            :start_tick, :midpoint_time_offset, :end_tick_offset,
+            :start_time, :midpoint_time_offset, :end_tick_offset,
             :acceleration_rate, :max_velocity, presence: true
-  validates :start_tick, numericality: { greater_than_or_equal_to: 0 }
+  validates :start_time, numericality: { greater_than_or_equal_to: 0 }
   validates :midpoint_time_offset, numericality: { greater_than_or_equal_to: 0 }
   validates :end_tick_offset, numericality: { greater_than_or_equal_to: 0 }
   validates :acceleration_rate, numericality: { greater_than_or_equal_to: 0 }
@@ -18,15 +19,6 @@ class Route < ApplicationRecord
     if midpoint_time_offset && end_tick_offset && midpoint_time_offset > end_tick_offset
       errors.add(:midpoint_time_offset, "must be <= end_tick_offset")
     end
-  end
-
-  # Time-based aliases for tick columns (database stores time values in seconds)
-  def start_time
-    start_tick
-  end
-
-  def start_time=(value)
-    self.start_tick = value
   end
 
   def midpoint_time
@@ -96,25 +88,14 @@ class Route < ApplicationRecord
     return end_position if time >= end_time
     return start_position if time <= start_time
 
-    offset = time - start_time
-    phase = phase_at_time(time)
+    elapsed_time = time - start_time
 
-    start_point = start_position.point
-    end_point = end_position.point
-    mid_point = midpoint_position.point
-
-    case phase
-    when :acceleration
-      # Interpolate between start and midpoint
-      progress = offset.to_f / midpoint_time_offset
-      interpolate_position(start_point, mid_point, progress)
-    when :deceleration
-      # Interpolate between midpoint and end
-      phase_offset = offset - midpoint_time_offset
-      phase_duration = end_time_offset - midpoint_time_offset
-      progress = phase_duration > 0 ? phase_offset.to_f / phase_duration : 1.0
-      interpolate_position(mid_point, end_point, progress)
-    end
+    SpaceTraders::Physics::ConstantAccelerationTravel.position_at_time(
+      origin: start_position,
+      destination: end_position,
+      acceleration: acceleration_rate,
+      elapsed_time: elapsed_time
+    )
   end
 
   # Calculate velocity at a given time
@@ -124,36 +105,51 @@ class Route < ApplicationRecord
     return 0.0 if time >= end_time
     return 0.0 if time < start_time
 
-    offset = time - start_time
-    phase = phase_at_time(time)
+    elapsed_time = time - start_time
 
-    case phase
-    when :acceleration
-      # v = a * t, but cap at max_velocity
-      velocity = acceleration_rate * offset
-      [velocity, max_velocity].min
-    when :deceleration
-      # Velocity decreases from max to zero
-      phase_offset = offset - midpoint_time_offset
-      phase_duration = end_time_offset - midpoint_time_offset
-      progress = phase_duration > 0 ? phase_offset.to_f / phase_duration : 1.0
-      max_velocity * (1.0 - progress)
-    else
-      0.0
-    end
+    SpaceTraders::Physics::ConstantAccelerationTravel.velocity_at_time(
+      origin: start_position,
+      destination: end_position,
+      acceleration: acceleration_rate,
+      elapsed_time: elapsed_time
+    )
   end
 
-  private
+  # Convenience alias for position_at_time
+  # @param seconds [Numeric] The game time in seconds
+  # @return [Position] Position object
+  def position_at(seconds)
+    position_at_time(seconds)
+  end
 
-  # Interpolate between two points
-  # @param point1 [Point] Start point
-  # @param point2 [Point] End point
-  # @param progress [Float] Progress from 0.0 to 1.0
-  # @return [Position] Interpolated position
-  def interpolate_position(point1, point2, progress)
-    x = point1.x + (point2.x - point1.x) * progress
-    y = point1.y + (point2.y - point1.y) * progress
-    SpaceTraders::Physics::Position.from_cartesian(x: x, y: y)
+  # Convenience alias for velocity_at_time
+  # @param seconds [Numeric] The game time in seconds
+  # @return [Float] Velocity in km/s
+  def velocity_at(seconds)
+    velocity_at_time(seconds)
+  end
+
+  # Calculate progress along route at given time
+  # @param time [Numeric] The game time in seconds
+  # @return [Float] Progress from 0.0 to 1.0
+  def progress_at_time(time)
+    return 0.0 if time <= start_time
+    return 1.0 if time >= end_time
+
+    elapsed_time = time - start_time
+    total_time = end_time_offset
+
+    SpaceTraders::Physics::ConstantAccelerationTravel.progress_from_time(
+      elapsed_time: elapsed_time,
+      total_time: total_time
+    )
+  end
+
+  # Convenience alias for progress_at_time
+  # @param seconds [Numeric] The game time in seconds
+  # @return [Float] Progress from 0.0 to 1.0
+  def progress_at(seconds)
+    progress_at_time(seconds)
   end
 end
 

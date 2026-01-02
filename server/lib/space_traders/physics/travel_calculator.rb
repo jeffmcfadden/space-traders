@@ -21,20 +21,23 @@ module SpaceTraders
       # Simplified travel calculation: constant acceleration/deceleration only
       # No coast phase, no fuel/mass/thrust calculations
       # @param distance [Float] Travel distance in km
-      # @param acceleration [Float] Acceleration rate in km/s² (default: 0.01 km/s²)
+      # @param acceleration [Float] Acceleration rate in m/s² (default: 10 m/s²)
       # @return [TravelPlan] Complete travel plan
-      def self.calculate_travel(distance:, acceleration: 0.01)
+      def self.calculate_travel(distance:, acceleration: 10)
         raise ArgumentError, "Distance must be positive" if distance <= 0
         raise ArgumentError, "Acceleration must be positive" if acceleration <= 0
+
+        # Convert m/s² to km/s² for calculations with km distances
+        acceleration_km_s2 = acceleration / 1000.0
 
         # Symmetric acceleration/deceleration profile
         # Distance = 2 * (0.5 * a * t²) = a * t²
         # So: t = sqrt(distance / acceleration)
-        accel_time = Math.sqrt(distance / acceleration)
+        accel_time = Math.sqrt(distance / acceleration_km_s2)
         decel_time = accel_time  # Symmetric
 
         # Maximum velocity at midpoint
-        max_velocity = acceleration * accel_time
+        max_velocity = acceleration_km_s2 * accel_time
 
         # Distance for each phase (half each)
         accel_distance = distance / 2.0

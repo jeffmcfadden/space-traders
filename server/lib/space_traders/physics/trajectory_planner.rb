@@ -36,9 +36,9 @@ module SpaceTraders
       # @param player_ship [PlayerShip] The ship making the journey
       # @param destination [CelestialObject] Destination object
       # @param current_time [Numeric] Current game time in seconds
-      # @param acceleration [Float] Acceleration rate in km/s² (default: 0.01)
+      # @param acceleration [Float] Acceleration rate in m/s² (default: 10)
       # @return [TrajectoryPlan] Complete trajectory plan
-      def self.plan_trajectory(player_ship:, destination:, current_time:, acceleration: 0.01)
+      def self.plan_trajectory(player_ship:, destination:, current_time:, acceleration: 10)
         # Get current and destination positions
         current_location = player_ship.current_location
 
@@ -90,7 +90,7 @@ module SpaceTraders
       # @param destination_orbit [Orbit] Orbit describing the destination's motion
       # @param destination_angle [Numeric] Current angle in the orbit (radians)
       # @param current_time [Numeric] Current game time in seconds
-      # @param acceleration [Float] Acceleration rate in km/s² (default: 0.01)
+      # @param acceleration [Float] Acceleration rate in m/s² (default: 10)
       # @param destination [CelestialObject, nil] CelestialObject (recommended for objects with parents)
       # @return [MovingTargetResult] Complete calculation result
       def self.calculate_moving_target_trip(
@@ -99,7 +99,7 @@ module SpaceTraders
         destination_orbit: nil,
         destination_angle: nil,
         current_time:,
-        acceleration: 0.01,
+        acceleration: 10,
         destination: nil
       )
         # Determine which mode we're in

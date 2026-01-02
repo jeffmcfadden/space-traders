@@ -1,0 +1,337 @@
+
+POSITION
+1,542,523, -523,123
+
+
+VELOCITY
+1,523 km/s (0.5% C)
+
+
+ACCELERATION: 9.8 m/s² (1.0 G)
+
+DISTANCE TO DESTINATION
+1,242,345,678 km
+
+
+ 0          1      2        3        WARN   DANGER
+╭───────────┼──────╿─────────╮
+│░░░░░░░░░░░│      │         │
+╰───────────┼──────╵─────────╯
+
+FUEL: 25kg
+
+╭─────╿──────╿──────╿────────╮
+│░░░░░░░░░░░                 │
+╰────────────────────────────╯
+
+RADIATION:
+╭────────────────────────────╮
+│░░░░░░░░░░░                 │
+╰────────────────────────────╯
+
+HULL INTEGRITY: 70.3%
+╭────────────────────────────╮
+│██████████████████          │
+╰────────────────────────────╯
+
+░░░░░░░░░░░
+░ WARNING ░
+░░░░░░░░░░░
+
+░░░░░░░░░░░
+░ DANGER  ░
+░░░░░░░░░░░
+
+███████████
+█ NOMINAL █
+███████████
+
+
+█
+
+░
+
+
+═══════════════════════════════════════════════════════════════════
+
+SHIELDS: ONLINE
+╭─ FORE ────────────────────╮  ╭─ AFT ─────────────────────╮
+│ ████████████████░░░░░░░░░ │  │ ███████████████░░░░░░░░░░ │
+│ 67%                       │  │ 55%                       │
+╰───────────────────────────╯  ╰───────────────────────────╯
+╭─ PORT ────────────────────╮  ╭─ STARBOARD ───────────────╮
+│ ██████████████████░░░░░░░ │  │ █████████████████████░░░░ │
+│ 72%                       │  │ 85%                       │
+╰───────────────────────────╯  ╰───────────────────────────╯
+
+
+POWER DISTRIBUTION
+╭─────────────────────────────────────────────────────────╮
+│ ENGINES     │████████████████████░░░░│ 80%             │
+│ SHIELDS     │██████████████░░░░░░░░░░│ 55%             │
+│ WEAPONS     │░░░░░░░░░░░░░░░░░░░░░░░░│  0% [OFFLINE]   │
+│ LIFE SUPPORT│████████████████████████│ 100%            │
+│ COMMS       │████████░░░░░░░░░░░░░░░░│ 35%             │
+╰─────────────────────────────────────────────────────────╯
+
+
+NAVIGATION
+┏━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃         N               ┃
+┃         │               ┃
+┃         │               ┃
+┃    W ───┼──→ E          ┃     HEADING: 047°
+┃         │               ┃     PITCH:   +12°
+┃         │               ┃     ROLL:    -03°
+┃         S               ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+
+CARGO BAY
+╭───────────────────────────────────────╮
+│ CAPACITY: 1,247 / 2,000 tons (62%)    │
+│ ███████████████░░░░░░░░░░              │
+│                                       │
+│ > Iron Ore          523 t             │
+│ > Water Ice         412 t             │
+│ > Electronics       198 t             │
+│ > Fuel Cells        114 t             │
+╰───────────────────────────────────────╯
+
+
+SCANNER
+╭───────────────────────────────────────╮
+│        ·                              │
+│    ·       ·   ⊕           ·          │
+│                                       │
+│  ·        ·         ◉                 │
+│                  [YOU]                │
+│      ·                    ·           │
+│                                       │
+│         ·       ·              ⊗      │
+│    ·                  ·               │
+╰───────────────────────────────────────╯
+⊕ Friendly  ◉ Neutral  ⊗ Hostile  · Object
+
+
+LIFE SUPPORT SYSTEMS
+╭─────────────────────────────────────────────────────────╮
+│ O₂ LEVELS      │█████████████████████░░░│ 87% [STABLE]  │
+│ TEMPERATURE    │██████████████████░░░░░░│ 21°C          │
+│ PRESSURE       │████████████████████████│ 101.3 kPa     │
+│ CO₂ SCRUBBERS  │████████████████████████│ OPERATIONAL   │
+╰─────────────────────────────────────────────────────────╯
+
+
+THRUSTER STATUS
+     [FORE]              ┌─── MAIN ENGINES ───┐
+      ▓▓▓                │  ██████████████░░░ │
+       │                 │  72% THRUST         │
+[PORT]─┼─[STARBOARD]     └────────────────────┘
+  ▓▓▓  │  ▓▓▓
+       │
+      ▓▓▓
+     [AFT]
+
+
+TARGET ACQUISITION
+╭───────────────────────────────────────╮
+│ TARGET:  USS Providence               │
+│ RANGE:   45,231 km                    │
+│ BEARING: 127° / -08°                  │
+│ VELOCITY: 2,341 km/s                  │
+│                                       │
+│    ┌─────────────────┐                │
+│    │        ╳        │  [LOCKED]      │
+│    │     ┌─────┐     │                │
+│    │     │     │     │                │
+│    │     └─────┘     │                │
+│    └─────────────────┘                │
+╰───────────────────────────────────────╯
+
+
+COMMUNICATIONS
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ STATUS: [▲ ONLINE]                   ┃
+┃                                      ┃
+┃ 09:42 <Station Control> Docking     ┃
+┃       bay 7 cleared for approach     ┃
+┃                                      ┃
+┃ 09:38 <You> Requesting permission   ┃
+┃       to dock                        ┃
+┃                                      ┃
+┃ [_____________________________]  SEND┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+
+DOCKING CONTROL
+╭─────────────────────────────────────────╮
+│ STATUS: APPROACHING                     │
+│                                         │
+│ DISTANCE:  1,247 m                      │
+│ REL VELOCITY: -12.3 m/s                 │
+│ ALIGNMENT: 94% ████████████████████░    │
+│                                         │
+│    ┌───┐     TARGET PORT               │
+│    │   │     ┌─────────┐               │
+│    └───┘     │         │               │
+│     YOU      │    ║    │               │
+│              │         │               │
+│              └─────────┘               │
+╰─────────────────────────────────────────╯
+
+
+CREW STATUS
+╭───────────────────────────────────────╮
+│ ✓ Commander    [BRIDGE]    ████ 100% │
+│ ✓ Pilot        [BRIDGE]    ████  95% │
+│ ! Engineer     [ENGINE RM] ███░  75% │
+│ ✓ Navigator    [BRIDGE]    ████  90% │
+│ ✗ Medic        [MED BAY]   █░░░  25% │
+╰───────────────────────────────────────╯
+✓ Ready  ! Fatigued  ✗ Injured
+
+
+ALERT STATUS
+╭─────────────────────────────────────────╮
+│                                         │
+│  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓  │
+│  ┃   ⚠  PROXIMITY ALERT  ⚠        ┃  │
+│  ┃   Object detected: 2,341m       ┃  │
+│  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  │
+│                                         │
+╰─────────────────────────────────────────╯
+
+
+SYSTEM DIAGNOSTICS
+┌────────────────────────────────────────┐
+│ ▓ CRITICAL  ░ WARNING  ▒ CAUTION  █ OK│
+├────────────────────────────────────────┤
+│ MAIN REACTOR     █ NOMINAL             │
+│ BACKUP POWER     █ NOMINAL             │
+│ PORT STABILIZER  ▒ PERFORMANCE -15%    │
+│ FTL DRIVE        ░ COOLANT LEAK        │
+│ SENSOR ARRAY     █ NOMINAL             │
+│ DOCKING CLAMPS   ▓ MALFUNCTION PORT 2  │
+└────────────────────────────────────────┘
+
+
+THROTTLE CONTROL
+    ┃
+  ║ ┃     MAX
+  ║ ┃
+  ║ ┃
+  ║ ┃
+  ║ ╋━━━  72%
+  ║ ┃
+  ║ ┃
+  ║ ┃
+  ║ ┃
+    ┃     IDLE
+    ╹
+
+
+═══════════════════════════════════════════════════════════════════
+
+CIRCLE & BULLET CHARACTER REFERENCE
+For maps, diagrams, and visual indicators
+
+TINY DOTS (for distant objects, stars, debris)
+· Middle dot (U+00B7)
+‧ Hyphenation point (U+2027)
+• Bullet (U+2022)
+∙ Bullet operator (U+2219)
+⋅ Dot operator (U+22C5)
+
+SMALL CIRCLES (for small stations, asteroids)
+∘ Ring operator (U+2218)
+○ White circle (U+25CB)
+● Black circle (U+25CF)
+◦ White bullet (U+25E6)
+
+MEDIUM CIRCLES (for planets, ships)
+◌ Dotted circle (U+25CC)
+◎ Bullseye (U+25CE)
+◉ Fisheye (U+25C9)
+⊙ Circled dot (U+2299)
+⊚ Circled ring (U+229A)
+⊛ Circled asterisk (U+229B)
+⊜ Circled equals (U+229C)
+⊝ Circled dash (U+229D)
+
+LARGE CIRCLES (for stars, large planets)
+⚪ Medium white circle (U+26AA)
+⚫ Medium black circle (U+26AB)
+◯ Large circle (U+25EF)
+⬤ Black large circle (U+2B24)
+
+SQUARES (alternative markers)
+▪ Black small square (U+25AA)
+▫ White small square (U+25AB)
+▪️ Black small square with variation (U+25AA U+FE0F)
+▫️ White small square with variation (U+25AB U+FE0F)
+◾ Black medium-small square (U+25FE)
+◽ White medium-small square (U+25FD)
+■ Black square (U+25A0)
+□ White square (U+25A1)
+▮ Black vertical rectangle (U+25AE)
+▯ White vertical rectangle (U+25AF)
+
+DIAMONDS (for waypoints, POIs)
+◆ Black diamond (U+25C6)
+◇ White diamond (U+25C7)
+◈ White diamond containing black small diamond (U+25C8)
+⬥ Black medium diamond (U+2B25)
+⬦ White medium diamond (U+2B26)
+
+TRIANGLES (for direction indicators)
+▲ Black up-pointing triangle (U+25B2)
+△ White up-pointing triangle (U+25B3)
+▼ Black down-pointing triangle (U+25BC)
+▽ White down-pointing triangle (U+25BD)
+◀ Black left-pointing triangle (U+25C0)
+▶ Black right-pointing triangle (U+25B6)
+
+STARS (for special locations)
+⋆ Star operator (U+22C6)
+★ Black star (U+2605)
+☆ White star (U+2606)
+✦ Black four pointed star (U+2726)
+✧ White four pointed star (U+2727)
+✪ Circled white star (U+272A)
+✫ Open centre black star (U+272B)
+⭐ White medium star (U+2B50)
+
+EXAMPLE MAP USAGE:
+╭─────────────────────────────────────────╮
+│                                         │
+│    ⭐ Sol System                        │
+│                                         │
+│         ⚪                     ·  ·     │
+│    ·      Sun        ·                  │
+│                                ·        │
+│    ·   ◉ Earth                          │
+│      ·                      ·           │
+│         ○ Moon                    ·     │
+│                   ·                     │
+│    ◆ Station Alpha                      │
+│                              ·     ·    │
+│      ·  ·    ◎ Mars                     │
+│                        ·                │
+│         ▲                               │
+│       [YOU]       ·        ·            │
+│                                         │
+│    ▪ Asteroid     ·                     │
+│    ▪ Asteroid             ·             │
+│         ▪ Asteroid  ·                   │
+│                                    ·    │
+╰─────────────────────────────────────────╯
+
+SIZE COMPARISON:
+· ∙ • ○ ● ◉ ◎ ⊙ ⚪ ⚫ ◯ ⬤
+
+FILLED vs HOLLOW:
+● ○   Circles
+■ □   Squares
+◆ ◇   Diamonds
+★ ☆   Stars

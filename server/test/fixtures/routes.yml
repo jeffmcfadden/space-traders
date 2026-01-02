@@ -2,63 +2,45 @@
 
 one:
   player_ship: one
-  start_x: 1
-  start_y: 1
-  accel_end_x: 1
-  accel_end_y: 1
-  coast_end_x: 1
-  coast_end_y: 1
-  end_x: 1
-  end_y: 1
-  start_tick: 1
-  accel_end_tick_offset: 1
-  coast_end_tick_offset: 1
-  end_tick_offset: 1
-  acceleration_rate: 1.5
+  start_x: 0
+  start_y: 0
+  end_x: 1000
+  end_y: 0
+  start_time: 0
+  midpoint_time_offset: 100
+  end_tick_offset: 200
+  acceleration_rate: 10
   max_velocity: 1.5
-  fuel_required: 1.5
 
 two:
   player_ship: two
-  start_x: 1
-  start_y: 1
-  accel_end_x: 1
-  accel_end_y: 1
-  coast_end_x: 1
-  coast_end_y: 1
-  end_x: 1
-  end_y: 1
-  start_tick: 1
-  accel_end_tick_offset: 1
-  coast_end_tick_offset: 1
-  end_tick_offset: 1
-  acceleration_rate: 1.5
-  max_velocity: 1.5
-  fuel_required: 1.5
+  start_x: 0
+  start_y: 0
+  end_x: 2000
+  end_y: 0
+  start_time: 100
+  midpoint_time_offset: 150
+  end_tick_offset: 300
+  acceleration_rate: 10
+  max_velocity: 2.0
 
 # == Schema Information
 #
 # Table name: routes
 #
-#  id                    :integer          not null, primary key
-#  accel_end_tick_offset :integer
-#  accel_end_x           :integer
-#  accel_end_y           :integer
-#  acceleration_rate     :float
-#  coast_end_tick_offset :integer
-#  coast_end_x           :integer
-#  coast_end_y           :integer
-#  end_tick_offset       :integer
-#  end_x                 :integer
-#  end_y                 :integer
-#  fuel_required         :float
-#  max_velocity          :float
-#  start_tick            :integer
-#  start_x               :integer
-#  start_y               :integer
-#  created_at            :datetime         not null
-#  updated_at            :datetime         not null
-#  player_ship_id        :integer          not null
+#  id                   :integer          not null, primary key
+#  acceleration_rate    :float
+#  end_tick_offset      :integer
+#  end_x                :integer
+#  end_y                :integer
+#  max_velocity         :float
+#  midpoint_time_offset :integer
+#  start_tick           :integer
+#  start_x              :integer
+#  start_y              :integer
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  player_ship_id       :integer          not null
 #
 # Indexes
 #

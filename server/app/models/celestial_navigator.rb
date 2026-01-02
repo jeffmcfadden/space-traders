@@ -41,7 +41,7 @@ class CelestialNavigator
       state: "orbiting",
       current_location: ship.destination,
       destination_id: nil,
-      arrival_tick: nil
+      arrival_time: nil
     )
 
     # Note: We keep the route record for historical purposes

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_02_202101) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_02_212601) do
   create_table "celestial_objects", force: :cascade do |t|
     t.float "angular_velocity"
     t.string "celestial_type"
@@ -61,7 +61,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_02_202101) do
   end
 
   create_table "player_ships", force: :cascade do |t|
-    t.integer "arrival_tick"
+    t.float "arrival_tick"
     t.datetime "created_at", null: false
     t.integer "current_location_id"
     t.integer "destination_id"
@@ -93,7 +93,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_02_202101) do
     t.float "max_velocity"
     t.integer "midpoint_time_offset"
     t.integer "player_ship_id", null: false
-    t.integer "start_tick"
+    t.integer "start_time"
     t.integer "start_x"
     t.integer "start_y"
     t.datetime "updated_at", null: false

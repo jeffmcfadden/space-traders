@@ -22,8 +22,8 @@ class PlayerShipsController < ApplicationController
       return
     end
 
-    # Get acceleration rate from params or use default (0.01 km/s²)
-    acceleration = params[:acceleration]&.to_f || 0.01
+    # Get acceleration rate from params or use default (10 m/s²)
+    acceleration = params[:acceleration]&.to_f || 10
 
     # Initiate travel using ship method
     result = ship.travel_to(destination: destination, acceleration: acceleration)
@@ -63,7 +63,7 @@ class PlayerShipsController < ApplicationController
           }
         },
         max_velocity_km_s: travel_plan.max_velocity.round(2),
-        acceleration_km_s2: acceleration
+        acceleration_m_s2: acceleration
       }
     }
   end
