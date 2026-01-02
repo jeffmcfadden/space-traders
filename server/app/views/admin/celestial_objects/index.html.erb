@@ -45,7 +45,7 @@
         <td><%= obj.parent&.name || "-" %></td>
         <td class="number"><%= obj.orbital_radius.round(2) %></td>
         <td class="number"><%= obj.orbital_angle.round(4) %></td>
-        <td class="number"><%= obj.angular_velocity.round(6) %></td>
+        <td class="number"><%= obj.angular_velocity == 0 ? "0" : "%.3e" % obj.angular_velocity %></td>
         <% position = obj.absolute_position.point %>
         <td class="number"><%= position.x.round(2) %></td>
         <td class="number"><%= position.y.round(2) %></td>

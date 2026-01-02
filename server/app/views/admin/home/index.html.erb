@@ -2,16 +2,6 @@
 
 <div class="stats-grid">
   <div class="stat-card">
-    <h3>Current Tick</h3>
-    <div class="value number"><%= @game_state.current_tick %></div>
-  </div>
-
-  <div class="stat-card">
-    <h3>Tick Rate</h3>
-    <div class="value number"><%= @game_state.tick_rate %>s</div>
-  </div>
-
-  <div class="stat-card">
     <h3>Game Time</h3>
     <div class="value number"><%= @game_state.current_time.round(2) %>s</div>
   </div>
@@ -65,14 +55,6 @@
     </tr>
   </thead>
   <tbody>
-    <tr>
-      <td>Current Tick</td>
-      <td class="number"><%= @game_state.current_tick %></td>
-    </tr>
-    <tr>
-      <td>Tick Rate (seconds/tick)</td>
-      <td class="number"><%= @game_state.tick_rate %></td>
-    </tr>
     <tr>
       <td>Current Time (seconds)</td>
       <td class="number"><%= @game_state.current_time.round(2) %></td>

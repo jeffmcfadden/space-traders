@@ -24,7 +24,7 @@ loop do
     loop_start = Time.now
 
     # Advance universe by one tick
-    Universe.tick
+    Universe.tick(300)  # Advance by 5 minutes per tick
     tick_count += 1
 
     # Calculate timing info

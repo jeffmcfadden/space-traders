@@ -97,8 +97,7 @@ class PlayersController < ApplicationController
       },
       ship: ship_data,
       game_state: {
-        current_tick: GameState.instance.current_tick,
-        tick_rate: GameState.instance.tick_rate,
+        current_time: GameState.instance.current_time,
         status: GameState.instance.status
       }
     }

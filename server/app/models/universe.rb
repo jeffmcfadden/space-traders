@@ -16,8 +16,8 @@ class Universe
     print_summary
   end
 
-  # Advance time by one tick, updating all celestial object positions
-  # @param ticks [Integer] Number of ticks to advance (default: 1)
+  # Advance time by given number of seconds, updating all celestial object positions
+  # @param seconds [Numeric] Number of seconds to advance (default: 1)
   def self.tick(seconds = 1)
     # Update celestial object positions
     CelestialObject.find_each do |obj|
@@ -27,10 +27,10 @@ class Universe
       end
     end
 
-    # Update game state tick
+    # Update game state time
     game_state = GameState.instance
     if game_state
-      game_state.update!(current_tick: game_state.current_tick + 1)
+      game_state.tick!(seconds)
 
       # Update traveling ships
       CelestialNavigator.update_traveling_ships

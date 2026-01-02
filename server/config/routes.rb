@@ -19,6 +19,7 @@ Rails.application.routes.draw do
   namespace :admin do
     root to: "home#index"
     resources :celestial_objects, only: [:index]
+    get "map", to: "map#show"
   end
 
   # Defines the root path route ("/")

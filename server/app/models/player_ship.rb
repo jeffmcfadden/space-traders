@@ -146,6 +146,25 @@ class PlayerShip < ApplicationRecord
       current_location&.absolute_position
     end
   end
+
+  # Instantly teleport ship to a destination (for debugging)
+  # @param celestial_object [CelestialObject] Destination to warp to
+  # @return [Boolean] true if successful
+  def warp_to(celestial_object)
+    raise ArgumentError, "celestial_object must be a CelestialObject" unless celestial_object.is_a?(CelestialObject)
+
+    # Clear any existing routes
+    routes.destroy_all
+
+    # Update ship state and location
+    update!(
+      current_location: celestial_object,
+      state: "orbiting",
+      destination_id: nil,
+      arrival_time: nil,
+      orbital_angle: rand * 2 * Math::PI  # Random position in orbit
+    )
+  end
 end
 
 # == Schema Information

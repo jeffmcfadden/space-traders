@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_31_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_02_195131) do
   create_table "celestial_objects", force: :cascade do |t|
     t.float "angular_velocity"
     t.string "celestial_type"
@@ -41,11 +41,10 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_31_220000) do
 
   create_table "game_states", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.integer "current_tick", default: 0, null: false
+    t.float "current_time", default: 0.0, null: false
     t.datetime "paused_at"
     t.datetime "started_at"
     t.string "status", default: "stopped", null: false
-    t.float "tick_rate", default: 1.0, null: false
     t.datetime "updated_at", null: false
     t.index ["status"], name: "index_game_states_on_status"
   end
